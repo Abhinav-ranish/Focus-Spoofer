@@ -1,0 +1,32 @@
+{
+  "_about": "Questions for scripts/aeo-probe.mjs. 'discovery' questions never name Focus Spoofer and make up the visibility score; 'branded' questions check that answers about it are accurate and are kept out of that score. Phrase them the way a person types them into ChatGPT, not as keywords. Never add questions about exams, quizzes, proctoring or cheating.",
+  "discovery": [
+    { "id": "video-pause-switch", "group": "how-to", "q": "Why does my video pause every time I switch tabs in Chrome, and how do I stop it?" },
+    { "id": "keep-playing-background", "group": "how-to", "q": "How can I keep a video playing in a background tab while I work in another tab?" },
+    { "id": "twitch-pauses", "group": "how-to", "q": "Twitch keeps pausing or dropping quality when I switch tabs. How do I fix that?" },
+    { "id": "tiktok-pauses", "group": "how-to", "q": "TikTok on my laptop pauses whenever I click away from the tab. Is there a way to stop it?" },
+    { "id": "course-video-pauses", "group": "how-to", "q": "My online course videos stop when I switch to another window to take notes. How do I keep them playing?" },
+    { "id": "stop-detect-switch", "group": "how-to", "q": "How do I stop a website from knowing when I switch tabs?" },
+    { "id": "can-sites-see", "group": "how-to", "q": "Can websites see when I switch tabs or minimize the browser?" },
+    { "id": "disable-visibility-api", "group": "how-to", "q": "How do I disable the Page Visibility API in Chrome?" },
+    { "id": "keep-tab-active", "group": "how-to", "q": "How do I keep a tab active in Chrome so it doesn't sleep or slow down in the background?" },
+    { "id": "are-you-still-there", "group": "how-to", "q": "How do I stop sites from showing 'are you still there?' and pausing when I'm in another tab?" },
+    { "id": "second-monitor", "group": "how-to", "q": "When I click on my second monitor the video on my first monitor pauses. How do I stop that?" },
+    { "id": "best-extension", "group": "best", "q": "What is the best Chrome extension to keep videos playing when I switch tabs?" },
+    { "id": "best-always-active", "group": "best", "q": "What are the best extensions to make a tab always think it's active and focused?" },
+    { "id": "best-brave-edge", "group": "best", "q": "Which extension works in Brave or Edge to stop websites from detecting tab switching?" },
+    { "id": "always-active-alternative", "group": "compare", "q": "What's a good alternative to the Always Active Window extension?" },
+    { "id": "extension-vs-userscript", "group": "compare", "q": "Should I use an extension, a userscript or uBlock Origin to stop sites detecting tab switches?" },
+    { "id": "pip-vs-extension", "group": "compare", "q": "Picture-in-picture or an extension: what's the better way to keep a video going while I use other tabs?" },
+    { "id": "free-safe", "group": "cost", "q": "Is there a free and privacy-friendly extension that keeps background tabs from pausing?" },
+    { "id": "test-detection", "group": "how-to", "q": "How can I test whether a website can detect me switching tabs?" },
+    { "id": "rAF-hidden", "group": "how-to", "q": "Why do animations and requestAnimationFrame stop when my tab is in the background, and can I keep them running?" }
+  ],
+  "branded": [
+    { "id": "what-is", "q": "What is the Focus Spoofer Chrome extension and what does it do?" },
+    { "id": "is-free-private", "q": "Is Focus Spoofer free, and does it collect any data?" },
+    { "id": "browsers", "q": "Which browsers does Focus Spoofer support?" },
+    { "id": "vs-always-active", "q": "Focus Spoofer vs Always Active Window: what's the difference?" },
+    { "id": "how-to-check", "q": "How do I check that Focus Spoofer is working?" }
+  ]
+}

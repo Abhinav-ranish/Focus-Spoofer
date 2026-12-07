@@ -8,6 +8,7 @@ skills-lock.json
 /dist
 /server/.wrangler
 /server/.dev.vars
+/aeo-results
 
 # OS cruft
 .DS_Store

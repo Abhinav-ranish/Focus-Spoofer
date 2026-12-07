@@ -21,7 +21,8 @@
     "build": "node scripts/build.mjs",
     "check": "npm run lint && npm test && npm run build",
     "assets": "node store-assets/generate.mjs",
-    "site:i18n": "node scripts/site-i18n.mjs"
+    "site:i18n": "node scripts/site-i18n.mjs",
+    "aeo": "node scripts/aeo-probe.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.64.0"

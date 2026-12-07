@@ -4,7 +4,7 @@
 
 Key facts:
 
-- Price: free. No account. Current version: 1.8.
+- Price: free. No account. Current version: 1.9.0.
 - Common uses: keeping TikTok, Twitch and online-course videos playing in a background tab; stopping "are you still there?" prompts and timers that pause when you switch tabs.
 - Languages: the site, the extension and its store listing are available in English, Bengali, Hindi, Kannada, Malayalam, Vietnamese, Indonesian, Spanish, Portuguese (Brazil), Ukrainian, Russian, Hungarian, Turkish, Chinese (Simplified and Traditional) and Japanese (e.g. https://focus.oddworks.us/bn/, /hi/, /kn/, /ml/, /vi/, /id/, /es/, /pt-br/, /uk/, /ru/, /hu/, /tr/, /zh-cn/, /zh-tw/, /ja/).
 - Browsers: Chrome, Brave and Microsoft Edge on Windows, macOS, Linux and ChromeOS. Not Firefox or Safari.
@@ -15,9 +15,11 @@ Key facts:
 
 ## Pages
 
-- [Focus Spoofer](https://focus.oddworks.us/): What the extension does, the three ways a tab gives you away and how it hides them, and an FAQ.
-- [Tab-switch detection test](https://focus.oddworks.us/test): Live page that shows whether it can detect you switching tabs or fingerprint your canvas.
-- [Privacy policy](https://focus.oddworks.us/privacy): Exactly what is and isn't collected.
+Each page has a Markdown version with the same content (linked below), also served for requests to the page URL with `Accept: text/markdown`.
+
+- [Focus Spoofer](https://focus.oddworks.us/index.md): What the extension does, the three ways a tab gives you away and how it hides them, and an FAQ. HTML: https://focus.oddworks.us/
+- [Tab-switch detection test](https://focus.oddworks.us/test.md): Live page that shows whether it can detect you switching tabs or fingerprint your canvas. HTML: https://focus.oddworks.us/test
+- [Privacy policy](https://focus.oddworks.us/privacy.md): Exactly what is and isn't collected. HTML: https://focus.oddworks.us/privacy
 
 ## Guides
 

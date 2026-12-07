@@ -9,6 +9,10 @@
 //   (Pages 308s /test.html → /test, for example).
 // - Drops the X-Robots-Tag: noindex that webpage/_headers puts on the
 //   pages.dev host, so only the canonical host gets indexed.
+// - Markdown for AI agents: /, /test and /privacy have hand-written Markdown
+//   twins (webpage/*.md) with the same content. A request that prefers
+//   text/markdown gets the twin; HTML responses advertise it with a Link
+//   header; .md responses point back at the HTML page as canonical.
 const FEEDBACK_PATHS = new Set([
     '/uninstall', '/uninstall.html', '/dashboard', '/dashboard.html',
     '/api/uninstall-visit', '/api/uninstall-feedback', '/api/report', '/api/stats', '/opensource', '/opensource/',
@@ -83,14 +87,43 @@ export function languageRedirect(request) {
     return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'private, no-store', vary: 'Accept-Language, Cookie' } });
 }
 
+// English page → its Markdown twin, and back.
+export const MARKDOWN_TWINS = { '/': '/index.md', '/test': '/test.md', '/privacy': '/privacy.md' };
+const MARKDOWN_PAGES = Object.fromEntries(Object.entries(MARKDOWN_TWINS).map(([page, md]) => [md, page]));
+
+// True when the Accept header ranks text/markdown (or text/*) above
+// text/html. Browsers send text/html first and */* last, so they get HTML.
+export function prefersMarkdown(accept) {
+    if (!accept) return false;
+    // Exact types beat the text/* wildcard, so "text/markdown;q=0, text/*"
+    // refuses Markdown (RFC 9110 §12.5.1).
+    let exact = null, wild = 0, html = 0;
+    for (const part of accept.toLowerCase().split(',')) {
+        const [type, ...params] = part.trim().split(';').map(s => s.trim());
+        const qp = params.find(p => p.startsWith('q='));
+        const q = qp ? Number(qp.slice(2)) : 1;
+        if (Number.isNaN(q)) continue;
+        if (type === 'text/markdown' || type === 'text/x-markdown') exact = Math.max(exact ?? 0, q);
+        else if (type === 'text/*') wild = Math.max(wild, q);
+        else if (type === 'text/html' || type === 'application/xhtml+xml') html = Math.max(html, q);
+    }
+    const md = exact ?? wild;
+    return md > 0 && md > html;
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
-        const redirect = languageRedirect(request);
+        const isRead = ['GET', 'HEAD'].includes(request.method);
+        // Checked before language routing: the translated pages have no
+        // Markdown twin, so an agent asking for Markdown stays on English.
+        const mdTwin = isRead && MARKDOWN_TWINS[url.pathname] && prefersMarkdown(request.headers.get('accept'))
+            ? MARKDOWN_TWINS[url.pathname] : null;
+        const redirect = mdTwin ? null : languageRedirect(request);
         if (redirect) return redirect;
         const toFeedback = FEEDBACK_PATHS.has(url.pathname);
         const origin = new URL(toFeedback ? env.FEEDBACK_ORIGIN : env.ORIGIN);
-        const upstream = new URL(url.pathname + url.search, origin);
+        const upstream = new URL((mdTwin || url.pathname) + url.search, origin);
 
         const headers = new Headers(request.headers);
         headers.delete('x-proxy-auth');
@@ -122,6 +155,17 @@ export default {
         }
         if (toFeedback) out.set('x-robots-tag', 'noindex');
         if (ENGLISH_PAGES.has(url.pathname)) out.set('vary', 'Accept-Language, Cookie');
+        const mdPage = mdTwin ? url.pathname : MARKDOWN_PAGES[url.pathname];
+        if (mdPage && res.ok) {
+            out.set('content-type', 'text/markdown; charset=utf-8');
+            out.set('link', `<${url.origin}${mdPage}>; rel="canonical"`);
+        } else if (MARKDOWN_TWINS[url.pathname] && res.ok) {
+            out.append('link', `<${MARKDOWN_TWINS[url.pathname]}>; rel="alternate"; type="text/markdown"`);
+        }
+        if (MARKDOWN_TWINS[url.pathname]) {
+            const vary = out.get('vary');
+            out.set('vary', vary ? vary + ', Accept' : 'Accept');
+        }
         out.set('strict-transport-security', 'max-age=31536000');
         return new Response(res.body, { status: res.status, statusText: res.statusText, headers: out });
     },

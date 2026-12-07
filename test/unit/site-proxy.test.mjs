@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickLang, languageRedirect, geoHeader } from '../../site-proxy/src/index.js';
+import worker, { pickLang, languageRedirect, geoHeader, prefersMarkdown } from '../../site-proxy/src/index.js';
 
 const req = (path, headers = {}, method = 'GET') => new Request('https://focus.oddworks.us' + path, { method, headers });
 
@@ -67,4 +67,63 @@ test('geoHeader keeps known fields and stays header-safe', () => {
     assert.deepEqual(JSON.parse(decodeURIComponent(h)), { country: 'BR', city: 'São Paulo', asn: 26599, colo: 'GRU' });
     assert.deepEqual(JSON.parse(decodeURIComponent(geoHeader(undefined))), {});
     assert.equal(languageRedirect(req('/opensource', { 'accept-language': 'uk' })), null);
+});
+
+test('prefersMarkdown: only when Markdown outranks HTML', () => {
+    assert.equal(prefersMarkdown('text/markdown'), true);
+    assert.equal(prefersMarkdown('text/markdown, text/html;q=0.9'), true);
+    assert.equal(prefersMarkdown('text/*'), true);
+    assert.equal(prefersMarkdown('text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'), false);
+    assert.equal(prefersMarkdown('*/*'), false);
+    assert.equal(prefersMarkdown('text/html, text/markdown'), false);
+    assert.equal(prefersMarkdown('text/markdown;q=0'), false);
+    assert.equal(prefersMarkdown('text/markdown;q=0, text/*'), false);
+    assert.equal(prefersMarkdown('text/*, text/html;q=0.5'), true);
+    assert.equal(prefersMarkdown(''), false);
+});
+
+// Runs the Worker against a stub origin that records the upstream URL.
+async function proxied(path, headers = {}, upstream = { status: 200, type: 'text/html' }) {
+    const seen = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async (u) => {
+        seen.push(new URL(u).pathname);
+        return new Response('body', { status: upstream.status, headers: { 'content-type': upstream.type, vary: 'Accept-Encoding' } });
+    };
+    try {
+        const res = await worker.fetch(req(path, headers), { ORIGIN: 'https://focus-toggle.pages.dev', FEEDBACK_ORIGIN: 'https://feedback.example' });
+        return { res, upstream: seen[0] };
+    } finally {
+        globalThis.fetch = realFetch;
+    }
+}
+
+test('Accept: text/markdown gets the Markdown twin, even with a non-English browser', async () => {
+    const { res, upstream } = await proxied('/', { accept: 'text/markdown', 'accept-language': 'uk' });
+    assert.equal(res.status, 200);
+    assert.equal(upstream, '/index.md');
+    assert.equal(res.headers.get('content-type'), 'text/markdown; charset=utf-8');
+    assert.equal(res.headers.get('link'), '<https://focus.oddworks.us/>; rel="canonical"');
+    assert.match(res.headers.get('vary'), /Accept$/);
+    assert.equal((await proxied('/test', { accept: 'text/markdown' })).upstream, '/test.md');
+    assert.equal((await proxied('/privacy', { accept: 'text/markdown' })).upstream, '/privacy.md');
+});
+
+test('browsers get HTML that advertises the Markdown twin', async () => {
+    const { res, upstream } = await proxied('/test', { accept: 'text/html,*/*;q=0.8' });
+    assert.equal(upstream, '/test');
+    assert.equal(res.headers.get('link'), '</test.md>; rel="alternate"; type="text/markdown"');
+    assert.equal(res.headers.get('vary'), 'Accept-Language, Cookie, Accept');
+    const other = await proxied('/uk/', { accept: 'text/markdown' });
+    assert.equal(other.upstream, '/uk/');
+    assert.equal(other.res.headers.get('link'), null);
+});
+
+test('direct .md URLs are served as UTF-8 Markdown with the HTML page as canonical', async () => {
+    const { res, upstream } = await proxied('/test.md', {}, { status: 200, type: 'application/octet-stream' });
+    assert.equal(upstream, '/test.md');
+    assert.equal(res.headers.get('content-type'), 'text/markdown; charset=utf-8');
+    assert.equal(res.headers.get('link'), '<https://focus.oddworks.us/test>; rel="canonical"');
+    const missing = await proxied('/index.md', {}, { status: 404, type: 'text/html' });
+    assert.equal(missing.res.headers.get('content-type'), 'text/html');
 });
