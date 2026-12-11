@@ -127,7 +127,7 @@
     function applyFocusSpoof() {
         // (a) Neutralise on* handler properties so a page can't wire detection
         //     through window.onblur = ... etc.
-        var onProps = ['onfocus', 'onblur', 'onvisibilitychange', 'onmouseleave', 'onpagehide'];
+        var onProps = ['onfocus', 'onblur', 'onvisibilitychange', 'onmouseleave', 'onpagehide', 'onfreeze', 'onresume'];
         onProps.forEach(function (prop) {
             [window, document].forEach(function (target) {
                 try {
@@ -187,11 +187,20 @@
         //     page has already been hidden/blurred — then it's a "came back"
         //     signal. Later window/document focus and the element re-focus that
         //     follows a suppressed window blur are dropped.
-        //   • mouseleave: only on window/document/<html>/<body> — the pointer
-        //     leaving the page — never on ordinary elements.
+        //   • mouseleave/pointerleave: only on window/document/<html>/<body> —
+        //     the pointer leaving the page — never on ordinary elements.
+        //   • mouseout/pointerout: only the one fired as the pointer exits the
+        //     window (relatedTarget null and not moving into an iframe). A
+        //     common "left the page" check is
+        //     document.onmouseout = e => !e.relatedTarget && ...
+        //   • freeze/resume (Page Lifecycle): Chrome fires them when it freezes a
+        //     background tab and thaws it again — both only mean "was away".
         var visibilityTypes = ['visibilitychange', 'webkitvisibilitychange', 'mozvisibilitychange',
             'msvisibilitychange', 'pagehide'];
-        var pageLevelTypes = ['blur', 'focusout', 'mouseleave'];
+        // 'resume' is also a MediaRecorder / speech-synthesis event, so these are
+        // dropped only on window/document — never on other targets.
+        var lifecycleTypes = ['freeze', 'resume'];
+        var pageLevelTypes = ['blur', 'focusout', 'mouseleave', 'pointerleave'].concat(lifecycleTypes);
         var initialFocusFired = { focus: false, focusin: false };
         var awayElement = null; // element that lost focus when the window did
         var away = false;
@@ -219,7 +228,7 @@
 
         // Capture-phase filters on window run before any page listener.
         var killVisibility = function (e) { everAway = true; kill(e); };
-        visibilityTypes.forEach(function (type) {
+        visibilityTypes.concat(lifecycleTypes).forEach(function (type) {
             [window, document].forEach(function (target) {
                 try { originalAddEventListener.call(target, type, killVisibility, true); } catch (e) { }
             });
@@ -257,11 +266,31 @@
             } catch (e) { }
         });
 
-        try {
-            originalAddEventListener.call(window, 'mouseleave', function (e) {
-                if (isPageTarget(e.target)) kill(e);
-            }, true);
-        } catch (e) { }
+        ['mouseleave', 'pointerleave'].forEach(function (type) {
+            try {
+                originalAddEventListener.call(window, type, function (e) {
+                    if (isPageTarget(e.target)) kill(e);
+                }, true);
+            } catch (e) { }
+        });
+
+        // relatedTarget is also null when the pointer crosses into an iframe
+        // (another document); that one is ordinary hover traffic, so let it be.
+        function exitsWindow(e) {
+            if (e.relatedTarget) return false;
+            var x = e.clientX, y = e.clientY;
+            if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) return true;
+            var under = null;
+            try { under = document.elementFromPoint(x, y); } catch (err) { }
+            return !(under && /^(IFRAME|FRAME|EMBED|OBJECT)$/.test(under.nodeName));
+        }
+        ['mouseout', 'pointerout'].forEach(function (type) {
+            try {
+                originalAddEventListener.call(window, type, function (e) {
+                    if (exitsWindow(e)) kill(e);
+                }, true);
+            } catch (e) { }
+        });
     }
 
     // ═════════════════════════════════════════════════════════════════════════

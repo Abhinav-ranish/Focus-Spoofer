@@ -91,6 +91,47 @@ test('element focus/blur, React-style focusin/focusout and hover menus keep work
     await page.close();
 });
 
+test('pointer leaving the window and Page Lifecycle freeze/resume are hidden while active', async () => {
+    const page = await openFixture();
+    await toggle(env, page);
+    const r = await page.evaluate(() => {
+        log.length = 0;
+        const menu = document.getElementById('menu');
+        // Pointer exits the window from the menu: relatedTarget null, outside the viewport.
+        menu.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: null, clientX: 50, clientY: -5 }));
+        menu.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, relatedTarget: null, clientX: 50, clientY: -5 }));
+        document.dispatchEvent(new PointerEvent('pointerleave'));
+        document.dispatchEvent(new Event('freeze'));
+        document.dispatchEvent(new Event('resume'));
+        const exitLog = log.slice();
+        log.length = 0;
+        // Ordinary hover traffic inside the page must still arrive.
+        menu.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body, clientX: 50, clientY: 50 }));
+        // A late listener for 'resume' on a non-page target (MediaRecorder-style) still works.
+        const t = new EventTarget();
+        let resumed = false;
+        t.addEventListener('resume', () => { resumed = true; });
+        t.dispatchEvent(new Event('resume'));
+        return { exitLog, innerLog: log.slice(), resumed };
+    });
+    assert.deepEqual(r.exitLog, [], 'leave signals fired: ' + r.exitLog.join(','));
+    assert.ok(r.innerLog.includes('menu-mouseout:menu'), 'in-page mouseout was swallowed: ' + r.innerLog.join(','));
+    assert.equal(r.resumed, true, 'resume on a non-page EventTarget was dropped');
+    await page.close();
+});
+
+test('pointer leaving the window is reported normally when inactive', async () => {
+    const page = await openFixture();
+    const log = await page.evaluate(() => {
+        log.length = 0;
+        document.getElementById('menu').dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: null, clientX: 50, clientY: -5 }));
+        document.dispatchEvent(new Event('freeze'));
+        return log.slice();
+    });
+    assert.ok(log.includes('page-exit-mouseout:menu') && log.includes('freeze:document'), log.join(','));
+    await page.close();
+});
+
 test('window.onresize keeps working while active', async () => {
     const page = await openFixture();
     await toggle(env, page);
