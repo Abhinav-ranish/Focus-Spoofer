@@ -48,7 +48,7 @@
     "message": "Dominios siempre activos"
   },
   "alwaysOnDesc": {
-    "message": "La protección se activa automáticamente al cargar estos dominios."
+    "message": "La protección se activa automáticamente al cargar estos dominios. Incluye los subdominios: example.com también cubre app.example.com."
   },
   "add": {
     "message": "Añadir"

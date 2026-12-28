@@ -48,7 +48,7 @@
     "message": "Mindig védett domainek"
   },
   "alwaysOnDesc": {
-    "message": "Ezeken a domaineken a fókuszhamisítás betöltéskor automatikusan bekapcsol."
+    "message": "Ezeken a domaineken a fókuszhamisítás betöltéskor automatikusan bekapcsol. Az aldomainekre is vonatkozik: az example.com az app.example.com-ot is lefedi."
   },
   "add": {
     "message": "Hozzáadás"

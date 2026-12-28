@@ -48,7 +48,7 @@
     "message": "Domain yang selalu aktif"
   },
   "alwaysOnDesc": {
-    "message": "Perlindungan otomatis aktif setiap kali domain ini dimuat."
+    "message": "Perlindungan otomatis aktif setiap kali domain ini dimuat. Subdomain ikut tercakup: example.com juga mencakup app.example.com."
   },
   "add": {
     "message": "Tambah"

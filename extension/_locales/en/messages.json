@@ -53,7 +53,7 @@
     "message": "Always-On Domains"
   },
   "alwaysOnDesc": {
-    "message": "Focus spoofing activates automatically for these domains when they load."
+    "message": "Focus spoofing activates automatically for these domains when they load. Subdomains are included: example.com also covers app.example.com."
   },
   "add": {
     "message": "Add"

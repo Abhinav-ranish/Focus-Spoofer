@@ -48,7 +48,7 @@
     "message": "始终开启的网站"
   },
   "alwaysOnDesc": {
-    "message": "这些网站加载时会自动启用焦点伪装。"
+    "message": "这些网站加载时会自动启用焦点伪装。子域名也包含在内：添加 example.com 也会覆盖 app.example.com。"
   },
   "add": {
     "message": "添加"

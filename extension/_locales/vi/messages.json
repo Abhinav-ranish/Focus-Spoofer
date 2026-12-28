@@ -48,7 +48,7 @@
     "message": "Tên miền luôn bật"
   },
   "alwaysOnDesc": {
-    "message": "Tự động bật bảo vệ cho các tên miền này mỗi khi chúng tải."
+    "message": "Tự động bật bảo vệ cho các tên miền này mỗi khi chúng tải. Bao gồm cả tên miền con: example.com cũng áp dụng cho app.example.com."
   },
   "add": {
     "message": "Thêm"
