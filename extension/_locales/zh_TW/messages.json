@@ -48,7 +48,7 @@
     "message": "一律啟用的網域"
   },
   "alwaysOnDesc": {
-    "message": "載入這些網域時，會自動啟用焦點偽裝。"
+    "message": "載入這些網域時，會自動啟用焦點偽裝。子網域也包含在內：加入 example.com 也會涵蓋 app.example.com。"
   },
   "add": {
     "message": "新增"

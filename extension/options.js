@@ -33,6 +33,9 @@ document.addEventListener('DOMContentLoaded', () => {
         domain = domain.replace(/^https?:\/\//, '').replace(/^www\./, '');
         domain = domain.split('/')[0].split('?')[0].split('#')[0];
         domain = domain.split(':')[0]; // strip any port
+        // Every entry already covers its subdomains, so a wildcard such as
+        // *.sub.example.com (or .sub.example.com) means sub.example.com.
+        domain = domain.replace(/^(\*\.|\.)+/, '');
         // Letters/digits/hyphens per label, at least one dot, valid TLD.
         if (!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(domain)) {
             return null;

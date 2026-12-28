@@ -48,7 +48,7 @@
     "message": "Her Zaman Açık Alan Adları"
   },
   "alwaysOnDesc": {
-    "message": "Bu alan adları yüklendiğinde odak gizleme otomatik olarak devreye girer."
+    "message": "Bu alan adları yüklendiğinde odak gizleme otomatik olarak devreye girer. Alt alan adları da dahildir: example.com, app.example.com adresini de kapsar."
   },
   "add": {
     "message": "Ekle"
